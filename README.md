@@ -142,6 +142,14 @@ They validate:
 Manual Render deploy trigger is in `.github/workflows/deploy-render.yml`.
 Set GitHub secret `RENDER_DEPLOY_HOOK_URL` (Render deploy hook endpoint).
 
+Scheduled SLO checks are in `.github/workflows/slo-check.yml`.
+Set GitHub secret `DEPLOYED_BASE_URL`.
+It checks:
+
+- error rate across deployed public endpoints
+- p50 and p95 latency thresholds
+- opens GitHub issue on scheduled SLO failures
+
 Additional CI hardening in `.github/workflows/ci.yml`:
 
 - production config preflight using `.env.production.ci.example`
@@ -360,6 +368,21 @@ Restore backup:
 ```bash
 psql "$DATABASE_URL" < buzlink_backup.sql
 ```
+
+Automated backup workflow: `.github/workflows/backup-db.yml`
+
+- runs daily at 02:00 UTC (and manually)
+- requires repository secret `DATABASE_URL`
+- uploads SQL dump artifact retained for 7 days
+
+Restore drill checklist:
+
+1. Download latest backup artifact from GitHub Actions (`Backup DB` run).
+2. Restore to a temporary database:
+   - `createdb buzlink_restore_drill`
+   - `psql "$DATABASE_URL_RESTORE_DRILL" < buzlink_backup.sql`
+3. Run migrations and smoke check against restore target.
+4. Document drill date, duration, and any failures.
 
 Notification recovery:
 
