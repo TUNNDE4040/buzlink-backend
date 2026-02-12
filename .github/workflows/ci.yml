@@ -8,7 +8,63 @@ on:
   pull_request:
 
 jobs:
+  preflight-and-migrations:
+    runs-on: ubuntu-latest
+    container: python:3.13-slim
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: buzlink
+        options: >-
+          --health-cmd "pg_isready -U postgres -d buzlink"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg2://postgres:postgres@postgres:5432/buzlink
+      REDIS_URL: redis://redis:6379/0
+      APP_ENV: production
+      JWT_SECRET_KEY: ci-production-secret-key-32-chars-minimum-abc123
+      ALLOWED_ORIGINS: https://app.buzlink.test
+      INTERNAL_API_KEY: ci-internal-api-key-strong-abc123
+      ASYNC_TASKS_ENABLED: true
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      EMAIL_NOTIFICATIONS_ENABLED: false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install OS dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends build-essential
+
+      - name: Set up Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Production preflight config guard
+        run: python scripts/preflight_check.py --env-file .env.production.ci.example --strict-warnings
+
+      - name: Fresh DB migration check
+        run: |
+          alembic downgrade base || true
+          alembic upgrade head
+
   test:
+    needs: preflight-and-migrations
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: sqlite:///./ci.db

@@ -72,6 +72,11 @@ def main() -> int:
         action="store_true",
         help="Fail with exit code 1 when warnings are present.",
     )
+    parser.add_argument(
+        "--skip-connectivity",
+        action="store_true",
+        help="Skip host/port reachability checks (useful for static CI config validation).",
+    )
     args = parser.parse_args()
 
     errors = []
@@ -98,12 +103,12 @@ def main() -> int:
         errors.append("DATABASE_URL is missing.")
     else:
         hp = _extract_host_port(db_url)
-        if hp and not _check_port(*hp):
+        if hp and not args.skip_connectivity and not _check_port(*hp):
             errors.append(f"DATABASE_URL target not reachable at {hp[0]}:{hp[1]}.")
 
     if redis_url:
         hp = _extract_host_port(redis_url)
-        if hp and not _check_port(*hp):
+        if hp and not args.skip_connectivity and not _check_port(*hp):
             warnings.append(f"REDIS_URL target not reachable at {hp[0]}:{hp[1]} (fallback mode available).")
 
     if app_env.lower() == "production":
@@ -138,7 +143,7 @@ def main() -> int:
             ):
                 if url:
                     hp = _extract_host_port(url)
-                    if hp and not _check_port(*hp):
+                    if hp and not args.skip_connectivity and not _check_port(*hp):
                         warnings.append(f"{name} target not reachable at {hp[0]}:{hp[1]}.")
 
         if cfg.EMAIL_NOTIFICATIONS_ENABLED:

@@ -16,6 +16,7 @@ venv/
 !.env.example
 !.env.local.example
 !.env.production.example
+!.env.production.ci.example
 
 # Local databases/artifacts
 *.db

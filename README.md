@@ -50,15 +50,21 @@ uvicorn app.main:app --reload
 Open `http://127.0.0.1:8000/docs`.
 Use `/api/auth/token` in Swagger Authorize (OAuth2 password flow).
 
-### Local Infra (Postgres + Redis)
+### Local Infra (API + Postgres + Redis)
 
-Start local dependencies:
+Start full local stack:
 
 ```bash
 docker compose -f docker-compose.dev.yml up -d
 ```
 
-Stop local dependencies:
+Tail API logs:
+
+```bash
+docker compose -f docker-compose.dev.yml logs -f api
+```
+
+Stop local stack:
 
 ```bash
 docker compose -f docker-compose.dev.yml down
@@ -74,6 +80,12 @@ Preflight for production env file:
 
 ```bash
 python scripts/preflight_check.py --env-file .env.production --strict-warnings
+```
+
+CI/static production validation (skip network reachability checks):
+
+```bash
+python scripts/preflight_check.py --env-file .env.production.ci.example --strict-warnings --skip-connectivity
 ```
 
 If Redis is unavailable locally, preflight reports a warning and continues because
@@ -125,6 +137,11 @@ They validate:
 - provider service creation
 - customer booking creation
 - provider booking acceptance
+
+Additional CI hardening in `.github/workflows/ci.yml`:
+
+- production config preflight using `.env.production.ci.example`
+- fresh Postgres migration check (`alembic downgrade base` then `alembic upgrade head`)
 
 ## Database Migrations
 
@@ -183,6 +200,16 @@ npm run dev
 - Update `ALLOWED_ORIGINS` to your deployed frontend domain.
 - Validate production config locally before deploy:
   - `python scripts/preflight_check.py --env-file .env.production --strict-warnings`
+
+### Auth Load Check
+
+Validate auth rate-limiter behavior under concurrent invalid auth attempts:
+
+```bash
+python scripts/load_auth_check.py --base-url http://127.0.0.1:8000 --requests 40 --concurrency 20
+```
+
+Expected result: both `/api/auth/login` and `/api/auth/token` should include at least one `429` response.
 
 ### Docker
 
@@ -340,3 +367,13 @@ Returns high-level counts and rates:
 - total services
 - bookings total/pending/accepted/rejected
 - acceptance and rejection percentages
+
+## Go-Live Checklist
+
+- `python scripts/preflight_check.py --env-file .env.production --strict-warnings` passes
+- `alembic upgrade head` executed on production database
+- API health check passes: `GET /health`
+- Celery worker running when `ASYNC_TASKS_ENABLED=true`
+- SMTP values configured when `EMAIL_NOTIFICATIONS_ENABLED=true`
+- `python scripts/smoke_test.py` passes against deployed base URL
+- `python scripts/e2e_deploy_flow.py` passes against deployed base URL
