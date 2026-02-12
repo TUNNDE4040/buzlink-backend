@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buzlink MVP Client</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="container">
+    <h1>Buzlink MVP Client</h1>
+    <p class="hint">Use this to test your backend flow quickly.</p>
+
+    <section class="card">
+      <h2>API Config</h2>
+      <label>
+        API Base URL
+        <input id="apiBase" value="http://127.0.0.1:8000/api">
+      </label>
+    </section>
+
+    <section class="card grid">
+      <div>
+        <h2>Register</h2>
+        <label>Email <input id="regEmail" type="email"></label>
+        <label>Full Name <input id="regName"></label>
+        <label>Password <input id="regPassword" type="password" value="password123"></label>
+        <label>Role
+          <select id="regRole">
+            <option value="customer">customer</option>
+            <option value="provider">provider</option>
+          </select>
+        </label>
+        <label>Location <input id="regLocation" value="Yaba, Lagos"></label>
+        <button id="registerBtn">Register</button>
+      </div>
+
+      <div>
+        <h2>Login</h2>
+        <label>Email <input id="loginEmail" type="email"></label>
+        <label>Password <input id="loginPassword" type="password" value="password123"></label>
+        <button id="loginBtn">Login</button>
+        <p><strong>Logged in as:</strong> <span id="whoami">None</span></p>
+      </div>
+    </section>
+
+    <section class="card grid">
+      <div>
+        <h2>Create Service (Provider)</h2>
+        <label>Category
+          <select id="serviceCategory">
+            <option value="electrician">electrician</option>
+            <option value="plumber">plumber</option>
+          </select>
+        </label>
+        <label>Title <input id="serviceTitle" value="Quick Home Repair"></label>
+        <label>Description <textarea id="serviceDescription">Reliable home maintenance service in Lagos.</textarea></label>
+        <label>Location <input id="serviceLocation" value="Ikeja, Lagos"></label>
+        <button id="createServiceBtn">Create Service</button>
+      </div>
+
+      <div>
+        <h2>Book Service (Customer)</h2>
+        <label>Service ID <input id="bookingServiceId" type="number"></label>
+        <label>Requested Date <input id="bookingDate" value="2026-02-20"></label>
+        <label>Note <input id="bookingNote" value="Need urgent help"></label>
+        <label>Location <input id="bookingLocation" value="Yaba, Lagos"></label>
+        <button id="createBookingBtn">Create Booking</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Browse</h2>
+      <div class="row">
+        <button id="listServicesBtn">List Services</button>
+        <button id="listBookingsBtn">My Bookings</button>
+      </div>
+      <pre id="output"></pre>
+    </section>
+
+    <section class="card">
+      <h2>Provider Metrics</h2>
+      <p class="hint">Log in as a provider to load business overview KPIs.</p>
+      <button id="loadMetricsBtn">Load Metrics</button>
+      <div class="metrics-grid">
+        <div class="metric">
+          <span class="metric-label">Users</span>
+          <strong id="metricUsers">-</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Customers</span>
+          <strong id="metricCustomers">-</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Providers</span>
+          <strong id="metricProviders">-</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Services</span>
+          <strong id="metricServices">-</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Bookings</span>
+          <strong id="metricBookings">-</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Pending</span>
+          <strong id="metricPending">-</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Accepted</span>
+          <strong id="metricAccepted">-</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Rejected</span>
+          <strong id="metricRejected">-</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Acceptance %</span>
+          <strong id="metricAcceptanceRate">-</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Rejection %</span>
+          <strong id="metricRejectionRate">-</strong>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="./main.js"></script>
+</body>
+</html>
