@@ -70,10 +70,10 @@ Run preflight checks before boot:
 python scripts/preflight_check.py
 ```
 
-Preflight for local:
+Preflight for production env file:
 
 ```bash
-python scripts/preflight_check.py
+python scripts/preflight_check.py --env-file .env.production --strict-warnings
 ```
 
 If Redis is unavailable locally, preflight reports a warning and continues because
@@ -181,6 +181,8 @@ npm run dev
 - `DATABASE_URL`
 - `JWT_SECRET_KEY`
 - Update `ALLOWED_ORIGINS` to your deployed frontend domain.
+- Validate production config locally before deploy:
+  - `python scripts/preflight_check.py --env-file .env.production --strict-warnings`
 
 ### Docker
 
