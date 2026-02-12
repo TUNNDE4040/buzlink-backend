@@ -2,6 +2,8 @@ name: Smoke Test (Deployed)
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "*/30 * * * *"
   workflow_run:
     workflows: ["CI"]
     types: [completed]
@@ -10,6 +12,9 @@ jobs:
   smoke:
     if: ${{ (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success') && secrets.DEPLOYED_BASE_URL != '' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -29,3 +34,25 @@ jobs:
         env:
           DEPLOYED_BASE_URL: ${{ secrets.DEPLOYED_BASE_URL }}
         run: python scripts/smoke_test.py
+
+      - name: Open issue when smoke fails
+        if: failure() && github.event_name == 'schedule'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = `Scheduled smoke failed: ${new Date().toISOString()}`;
+            const body = [
+              "Automated scheduled smoke test failed.",
+              "",
+              `Workflow: ${context.workflow}`,
+              `Run: https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
+              "",
+              "Please investigate deployed health/openapi/services endpoints."
+            ].join("\n");
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title,
+              body,
+              labels: ["ops", "incident"]
+            });

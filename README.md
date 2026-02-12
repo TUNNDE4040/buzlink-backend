@@ -129,6 +129,7 @@ It validates:
 - `/openapi.json`
 - `/api/services`
 - request ID header propagation
+- runs every 30 minutes on schedule and opens a GitHub issue on scheduled failures
 
 Deployed end-to-end flow checks are in `.github/workflows/e2e.yml`.
 They validate:
@@ -137,6 +138,9 @@ They validate:
 - provider service creation
 - customer booking creation
 - provider booking acceptance
+
+Manual Render deploy trigger is in `.github/workflows/deploy-render.yml`.
+Set GitHub secret `RENDER_DEPLOY_HOOK_URL` (Render deploy hook endpoint).
 
 Additional CI hardening in `.github/workflows/ci.yml`:
 
@@ -248,6 +252,14 @@ docker run --env-file .env -p 8000:8000 buzlink-backend
 - `limit` (default `20`, max `100`)
 - `sort_by` (`created_at`, `requested_date`, `status`)
 - `sort_order` (`asc`, `desc`)
+
+`GET /api/payments/mine`
+
+- role-scoped list for authenticated `customer`/`provider`
+- `status` (`pending`, `paid`, `failed`, `refunded`) optional
+- `skip` (default `0`)
+- `limit` (default `20`, max `100`)
+- sorted by newest first (payment `id` descending)
 
 ## Auth Protection
 

@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
@@ -92,6 +92,29 @@ def update_payment_status(
         detail=f"status={payment.status.value}",
     )
     return payment
+
+
+@router.get("/mine", response_model=list[PaymentOut])
+def list_my_payments(
+    status: PaymentStatus | None = Query(default=None),
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=20, ge=1, le=100),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    query = db.query(Payment)
+    if current_user.role == UserRole.customer:
+        query = query.filter(Payment.customer_id == current_user.id)
+    elif current_user.role == UserRole.provider:
+        query = query.filter(Payment.provider_id == current_user.id)
+    else:
+        raise HTTPException(status_code=403, detail="Only customers/providers can list payments")
+
+    if status is not None:
+        query = query.filter(Payment.status == status)
+
+    rows = query.order_by(Payment.id.desc()).offset(skip).limit(limit).all()
+    return rows
 
 
 @router.post("/disputes", response_model=DisputeOut)
